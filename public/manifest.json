@@ -1,0 +1,18 @@
+{
+  "name": "Flagdex — Flags of the World",
+  "short_name": "Flagdex",
+  "description": "A modern, dark-mode-first flag quiz. Sporcle-style typing, more flags, better UI.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090b0e",
+  "theme_color": "#090b0e",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

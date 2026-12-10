@@ -11,13 +11,13 @@ import { ResultsScreen } from "./ResultsScreen";
 import { ThemeToggle } from "../ThemeToggle";
 import Link from "next/link";
 
-type Props = {
+type SessionProps = {
   quiz: Quiz;
-  mode?: PlayMode;
+  mode: PlayMode;
+  onBackToSettings: () => void;
 };
 
-export function QuizEngine({ quiz, mode: modeProp }: Props) {
-  const mode = modeProp ?? quiz.defaultMode;
+function QuizSession({ quiz, mode, onBackToSettings }: SessionProps) {
   const session = usePlaySession(quiz, mode);
   const inputRef = useRef<AnswerInputHandle>(null);
   const [studyMode, setStudyMode] = useState(false);
@@ -63,10 +63,16 @@ export function QuizEngine({ quiz, mode: modeProp }: Props) {
         >
           reset
         </button>
+        <button
+          onClick={onBackToSettings}
+          className="rounded-md border border-border bg-bg-elevated px-2.5 py-1.5 font-mono text-xs uppercase tracking-widest text-fg-muted hover:text-fg hover:border-border-strong focus-ring"
+        >
+          settings
+        </button>
         <ThemeToggle />
       </div>
     ),
-    [studyMode, isFinished, session.giveUp, session.reset],
+    [studyMode, isFinished, session.giveUp, session.reset, onBackToSettings],
   );
 
   return (
@@ -127,8 +133,66 @@ export function QuizEngine({ quiz, mode: modeProp }: Props) {
           states={session.state.items}
           elapsedSeconds={session.elapsedSeconds}
           onReset={session.reset}
+          onBackToSettings={onBackToSettings}
         />
       )}
     </div>
   );
+}
+
+type Props = {
+  quiz: Quiz;
+};
+
+export function QuizEngine({ quiz }: Props) {
+  const [mode, setMode] = useState<PlayMode | null>(null);
+  const [sessionKey, setSessionKey] = useState(0);
+
+  if (mode === null) {
+    return (
+      <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="font-mono text-xs uppercase tracking-widest text-fg-subtle hover:text-fg"
+            >
+              ← flagdex
+            </Link>
+            <span className="text-fg-subtle">/</span>
+            <h1 className="font-mono text-sm uppercase tracking-widest text-fg">
+              {quiz.title}
+            </h1>
+          </div>
+          <ThemeToggle />
+        </header>
+        <div>
+          <p className="max-w-xl text-fg-muted">{quiz.description}</p>
+        </div>
+        <ModePickerInline
+          quiz={quiz}
+          onStart={(m) => {
+            setMode(m);
+            setSessionKey((k) => k + 1);
+          }}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <QuizSession
+      key={sessionKey}
+      quiz={quiz}
+      mode={mode}
+      onBackToSettings={() => setMode(null)}
+    />
+  );
+}
+
+// Thin indirection so ModePicker can be dynamically imported without
+// client/server boundary issues.
+import { ModePicker } from "./ModePicker";
+function ModePickerInline(props: React.ComponentProps<typeof ModePicker>) {
+  return <ModePicker {...props} />;
 }

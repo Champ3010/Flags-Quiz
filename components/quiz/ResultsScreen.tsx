@@ -1,13 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import type { QuizItem, SessionItemState } from "@/lib/engine/types";
 import { Flag } from "./Flag";
+import { getFlagStory } from "@/lib/data/flags-world/stories";
 
 type Props = {
   items: QuizItem[];
   states: Record<string, SessionItemState>;
   elapsedSeconds: number;
   onReset: () => void;
+  onBackToSettings?: () => void;
 };
 
 function fmt(total: number): string {
@@ -16,7 +19,48 @@ function fmt(total: number): string {
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
-export function ResultsScreen({ items, states, elapsedSeconds, onReset }: Props) {
+function FlagEntry({ item, variant }: { item: QuizItem; variant: "missed" | "solved" }) {
+  const [open, setOpen] = useState(false);
+  const story = getFlagStory(item.id);
+  const nameColor = variant === "missed" ? "text-fg" : "text-fg-muted";
+
+  return (
+    <li className="flex flex-col rounded-md border border-border bg-bg-elevated">
+      <button
+        type="button"
+        onClick={() => story && setOpen((o) => !o)}
+        disabled={!story}
+        className={`flex w-full items-center gap-2 p-2 text-left ${
+          story ? "hover:bg-bg/40 focus-ring rounded-md" : "cursor-default"
+        }`}
+        aria-expanded={story ? open : undefined}
+      >
+        <span className="block h-8 w-12 flex-shrink-0 overflow-hidden rounded-sm border border-border">
+          <Flag code={item.display.flagCode ?? item.id} title={item.answer} />
+        </span>
+        <span className={`flex-1 truncate text-sm ${nameColor}`}>{item.answer}</span>
+        {story && (
+          <span className="font-mono text-[10px] uppercase tracking-widest text-accent">
+            {open ? "–" : "info"}
+          </span>
+        )}
+      </button>
+      {story && open && (
+        <div className="border-t border-border px-3 py-3 text-sm leading-relaxed text-fg-muted">
+          <p>{story}</p>
+        </div>
+      )}
+    </li>
+  );
+}
+
+export function ResultsScreen({
+  items,
+  states,
+  elapsedSeconds,
+  onReset,
+  onBackToSettings,
+}: Props) {
   const solved = items.filter((i) => states[i.id]?.status === "solved");
   const missed = items.filter((i) => states[i.id]?.status !== "solved");
   const pct = items.length === 0 ? 0 : Math.floor((solved.length / items.length) * 100);
@@ -33,12 +77,22 @@ export function ResultsScreen({ items, states, elapsedSeconds, onReset }: Props)
             </div>
             <div className="mt-1 text-sm text-fg-muted">{pct}% in {fmt(elapsedSeconds)}</div>
           </div>
-          <button
-            onClick={onReset}
-            className="rounded-md border border-border-strong bg-bg px-4 py-2 text-sm font-medium text-fg hover:bg-bg-elevated focus-ring"
-          >
-            Play again
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {onBackToSettings && (
+              <button
+                onClick={onBackToSettings}
+                className="rounded-md border border-border-strong bg-bg px-4 py-2 text-sm font-medium text-fg-muted hover:text-fg hover:bg-bg-elevated focus-ring"
+              >
+                Change settings
+              </button>
+            )}
+            <button
+              onClick={onReset}
+              className="rounded-md border border-accent bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:brightness-110 focus-ring"
+            >
+              Play again
+            </button>
+          </div>
         </div>
       </div>
 
@@ -47,17 +101,15 @@ export function ResultsScreen({ items, states, elapsedSeconds, onReset }: Props)
           <h2 className="mb-3 text-xs uppercase tracking-widest text-danger">
             Missed · {missed.length}
           </h2>
-          <ul className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))" }}>
+          <p className="mb-3 text-xs text-fg-subtle">
+            Click any flag with <span className="text-accent">info</span> to learn its story.
+          </p>
+          <ul
+            className="grid gap-2"
+            style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}
+          >
             {missed.map((it) => (
-              <li
-                key={it.id}
-                className="flex items-center gap-2 rounded-md border border-border bg-bg-elevated p-2"
-              >
-                <span className="block h-8 w-12 flex-shrink-0 overflow-hidden rounded-sm border border-border">
-                  <Flag code={it.display.flagCode ?? it.id} title={it.answer} />
-                </span>
-                <span className="truncate text-sm text-fg">{it.answer}</span>
-              </li>
+              <FlagEntry key={it.id} item={it} variant="missed" />
             ))}
           </ul>
         </section>
@@ -68,17 +120,12 @@ export function ResultsScreen({ items, states, elapsedSeconds, onReset }: Props)
           <h2 className="mb-3 text-xs uppercase tracking-widest text-success">
             Solved · {solved.length}
           </h2>
-          <ul className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))" }}>
+          <ul
+            className="grid gap-2"
+            style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}
+          >
             {solved.map((it) => (
-              <li
-                key={it.id}
-                className="flex items-center gap-2 rounded-md border border-border bg-bg-elevated p-2"
-              >
-                <span className="block h-8 w-12 flex-shrink-0 overflow-hidden rounded-sm border border-border">
-                  <Flag code={it.display.flagCode ?? it.id} title={it.answer} />
-                </span>
-                <span className="truncate text-sm text-fg-muted">{it.answer}</span>
-              </li>
+              <FlagEntry key={it.id} item={it} variant="solved" />
             ))}
           </ul>
         </section>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#090b0e"/>
+  <g transform="translate(96, 112)">
+    <rect x="0" y="0" width="24" height="320" rx="4" fill="#60a5fa"/>
+    <path d="M 24 8 L 320 8 L 280 60 L 320 112 L 24 112 Z" fill="#60a5fa"/>
+    <rect x="0" y="320" width="24" height="12" rx="4" fill="#60a5fa"/>
+  </g>
+  <text x="256" y="430" text-anchor="middle" font-family="ui-monospace, monospace" font-size="52" font-weight="600" fill="#60a5fa" letter-spacing="8">flagdex</text>
+</svg>

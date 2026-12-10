@@ -19,12 +19,25 @@ export const metadata: Metadata = {
   title: "Flagdex — Flags of the World",
   description:
     "A modern, dark-mode-first flag quiz. Sporcle-style typing, more flags, better UI.",
+  manifest: "/manifest.json",
+  icons: {
+    icon: "/icon.svg",
+    apple: "/icon.svg",
+    shortcut: "/icon.svg",
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Flagdex",
+  },
 };
 
 export const viewport: Viewport = {
   themeColor: "#090b0e",
   width: "device-width",
   initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default function RootLayout({
