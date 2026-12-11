@@ -9,6 +9,7 @@
     "start": "next start -H 0.0.0.0",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "build:standalone": "node --experimental-strip-types --no-warnings scripts/build-standalone.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },
