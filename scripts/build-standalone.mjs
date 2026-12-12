@@ -22,7 +22,7 @@ const OVERRIDES = join(root, "lib/data/flags-world/svg-overrides");
 const shrink = (svg) => {
   if (svg.length < 30000) return svg;
   const vb = svg.match(/viewBox="[\d.\-\s]+?\s([\d.]+)\s[\d.]+"/);
-  const w = vb ? Number(vb[1]) : Number((svg.match(/<svg[^>]*\swidth="([\d.]+)/) || [])[1] || 1000);
+  const w = vb ? Number(vb[1]) : Number((svg.match(/<svg[^>]*\swidth="([\d.eE+]+)/) || [])[1] || 1000);
   const floatPrecision = w >= 300 ? 1 : w >= 30 ? 2 : 3;
   try { return optimize(svg, { multipass: true, floatPrecision }).data; } catch { return svg; }
 };
@@ -35,8 +35,8 @@ const clean = (svg) => shrink(svg)
   .trim()
   .replace(/<svg\b[^>]*>/, (tag) => {
     if (/viewBox=/.test(tag)) return tag;
-    const w = tag.match(/\swidth="([\d.]+)/), h = tag.match(/\sheight="([\d.]+)/);
-    return w && h ? tag.replace("<svg", `<svg viewBox="0 0 ${w[1]} ${h[1]}"`) : tag;
+    const w = tag.match(/\swidth="([\d.eE+]+)/), h = tag.match(/\sheight="([\d.eE+]+)/);
+    return w && h ? tag.replace("<svg", `<svg viewBox="0 0 ${Number(w[1])} ${Number(h[1])}"`) : tag;
   });
 
 // Returns [svgKey, filePath] for an item. Shared world flags reuse the world key.
