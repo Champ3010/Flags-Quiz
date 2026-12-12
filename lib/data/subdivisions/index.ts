@@ -76,6 +76,19 @@ export const AU_ITEMS: QuizItem[] = [
   S("au-nt", "Northern Territory", ["NT"], "Territories", "territory", 2),
 ];
 
+// De facto states, plus partially recognised states reusing their world flags.
+export const DX_ITEMS: QuizItem[] = [
+  S("x-ncy", "Northern Cyprus", ["Turkish Republic of Northern Cyprus", "TRNC", "North Cyprus"], "Asia", "defacto", 4),
+  S("x-sml", "Somaliland", [], "Africa", "defacto", 4),
+  S("x-tns", "Transnistria", ["Pridnestrovie", "Transdniestria"], "Europe", "defacto", 4),
+  S("x-abk", "Abkhazia", [], "Asia", "defacto", 4),
+  S("x-sos", "South Ossetia", ["Ossetia"], "Asia", "defacto", 4),
+  S("dx-xk", "Kosovo", [], "Europe", "disputed", 3, "xk"),
+  S("dx-tw", "Taiwan", ["Republic of China", "ROC", "Chinese Taipei"], "Asia", "disputed", 2, "tw"),
+  S("dx-eh", "Western Sahara", ["Sahrawi Republic", "SADR"], "Africa", "disputed", 4, "eh"),
+  S("dx-ps", "Palestine", ["State of Palestine"], "Asia", "un-observer", 3, "ps"),
+];
+
 const ca = (code: string, answer: string, type: QuizItem["meta"]["type"], difficulty: QuizItem["meta"]["difficulty"], aliases: string[] = []) =>
   S(`ca-${code.toLowerCase()}`, answer, aliases, type === "province" ? "Provinces" : "Territories", type, difficulty, `rf:CA-${code}`);
 

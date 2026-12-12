@@ -18,7 +18,6 @@ const META = {
       {id:'un-plus', label:'UN + observers', desc:'Adds Palestine and Vatican City.', types:['un-member','un-observer']},
       {id:'all', label:'Everything', desc:'All {n}: countries, territories and home nations.', types:WORLD_ALL},
       {id:'nonun', label:'Beyond the UN', desc:'{n} territories, observers, disputed regions and home nations.', types:WORLD_ALL.filter(t => t !== 'un-member')},
-      {id:'defacto', label:'De facto states', desc:'Northern Cyprus, Somaliland, Transnistria, Abkhazia, South Ossetia.', types:['defacto']},
     ],
     timers:[10,15,20,30], defTimer:20, regions:['Africa','Americas','Asia','Europe','Oceania','Antarctica'], kinds:true },
   us: { title:'US States', short:'United States', of:' of the United States',
@@ -44,6 +43,12 @@ const META = {
       {id:'prov', label:'10 provinces', desc:'Just the provinces.', types:['province']},
     ],
     timers:[1,2,3,5], defTimer:3, regions:['Provinces','Territories'] },
+  dx: { title:'De Facto States', short:'De facto', of:'',
+    sets:[
+      {id:'all', label:'De facto states', desc:'Northern Cyprus, Somaliland, Transnistria, Abkhazia, South Ossetia.', types:['defacto']},
+      {id:'plus', label:'Plus partially recognised', desc:'Adds Kosovo, Taiwan, Western Sahara and Palestine.', types:['defacto','disputed','un-observer']},
+    ],
+    timers:[1,2,3], defTimer:2, regions:['Africa','Asia','Europe'] },
 };
 const PRACTICE = [{id:'last', label:"Last run's misses", practice:true}, {id:'weak', label:'Weak flags', practice:true}];
 const ITEMS = {}, BY = {};
@@ -157,7 +162,7 @@ function renderSetup(){
   const nLast = lastIds(q).length, nWeak = weakIds(q).length;
   if ((c.set === 'last' && !nLast) || (c.set === 'weak' && !nWeak) || !setsOf(q).some(s => s.id === c.set)) c.set = 'all';
   if (!timersOf(q).some(t => t.id === c.timer)) c.timer = 'm' + META[q].defTimer;
-  $('optQuiz').innerHTML = QIDS.map(id => `<button type="button" class="opt qopt${id===q?' on':''}" data-quiz="${id}"><strong>${esc(META[id].title)}</strong><small>${plural(ITEMS[id].filter(i => i.type !== 'defacto').length, 'flag')}</small></button>`).join('');
+  $('optQuiz').innerHTML = QIDS.map(id => `<button type="button" class="opt qopt${id===q?' on':''}" data-quiz="${id}"><strong>${esc(META[id].title)}</strong><small>${plural(ITEMS[id].length, 'flag')}</small></button>`).join('');
   $('quizH').textContent = q === 'world' ? 'How many flags do you know?' : `How many ${META[q].title.split(' ')[0]} flags do you know?`;
   const desc = s => s.id === 'last' ? (nLast ? `${plural(nLast,'flag')} you missed in your last run.` : 'Play a run first.')
     : s.id === 'weak' ? (nWeak ? `${plural(nWeak,'flag')} you miss until you get them right 3 times in a row.` : 'Nothing weak yet. Play a few runs.')
@@ -389,10 +394,10 @@ function renderExplore(){
   $('exQuizChips').innerHTML = quizChips(ex.quiz, 'data-exquiz');
   $('regionChips').innerHTML = ['All', ...m.regions].map(r => `<button type="button" class="chip${ex.region===r?' on':''}" data-region="${r}">${r}</button>`).join('');
   $('kindChips').hidden = !m.kinds;
-  $('kindChips').innerHTML = [['all','Everything'],['un','UN members'],['non','Beyond the UN'],['defacto','De facto states']].map(([k,l]) => `<button type="button" class="chip${ex.kind===k?' on':''}" data-kind="${k}">${l}</button>`).join('');
+  $('kindChips').innerHTML = [['all','Everything'],['un','UN members'],['non','Beyond the UN']].map(([k,l]) => `<button type="button" class="chip${ex.kind===k?' on':''}" data-kind="${k}">${l}</button>`).join('');
   const q = norm(ex.q);
   const list = ITEMS[ex.quiz].filter(i => (ex.region === 'All' || i.region === ex.region)
-    && (!m.kinds || ex.kind === 'all' || (ex.kind === 'un' ? i.type === 'un-member' : ex.kind === 'defacto' ? i.type === 'defacto' : i.type !== 'un-member' && i.type !== 'defacto'))
+    && (!m.kinds || ex.kind === 'all' || (ex.kind === 'un' ? i.type === 'un-member' : i.type !== 'un-member'))
     && (!q || [...i.names].some(n => n.includes(q)))).sort((a,b) => a.answer.localeCompare(b.answer));
   $('egrid').innerHTML = list.length ? list.map(i => `<button type="button" class="card" data-open="${i.id}"><img alt="" src="${flag(i)}" loading="lazy" decoding="async"><div><b><span class="dot ${mastery(i)}"></span>${esc(i.answer)}</b><small>${esc(statusOf(i))}</small></div></button>`).join('')
     : `<p class="empty">No flags match “${esc(ex.q)}”.</p>`;

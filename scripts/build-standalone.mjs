@@ -9,7 +9,7 @@ const src = (p) => readFileSync(join(root, p), "utf8");
 const load = (p) => import(join(root, p));
 const { FLAG_ITEMS } = await load("lib/data/flags-world/items.ts");
 const { FLAG_STORIES } = await load("lib/data/flags-world/stories.ts");
-const { US_ITEMS, DE_ITEMS, AU_ITEMS, CA_ITEMS } = await load("lib/data/subdivisions/index.ts");
+const { US_ITEMS, DE_ITEMS, AU_ITEMS, CA_ITEMS, DX_ITEMS } = await load("lib/data/subdivisions/index.ts");
 const { SUB_FACTS } = await load("lib/data/subdivisions/facts.ts");
 const FACTS = {};
 for (const r of ["africa", "americas", "asia", "europe", "oceania", "extra"])
@@ -52,7 +52,7 @@ function source(it, worldIds) {
 const svgs = {};
 const worldIds = new Set(FLAG_ITEMS.map((i) => i.id));
 const quizzes = [];
-for (const [id, items] of [["world", FLAG_ITEMS], ["us", US_ITEMS], ["de", DE_ITEMS], ["au", AU_ITEMS], ["ca", CA_ITEMS]]) {
+for (const [id, items] of [["world", FLAG_ITEMS], ["us", US_ITEMS], ["de", DE_ITEMS], ["au", AU_ITEMS], ["ca", CA_ITEMS], ["dx", DX_ITEMS]]) {
   const rows = [], missing = [];
   for (const it of items) {
     const [key, file] = source(it, worldIds);

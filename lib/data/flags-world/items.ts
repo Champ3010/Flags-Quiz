@@ -319,11 +319,4 @@ export const FLAG_ITEMS: QuizItem[] = [
   I("gb-sct", "Scotland", [], "Europe", "subnational", 1, "Northern Europe"),
   I("gb-wls", "Wales", ["Cymru"], "Europe", "subnational", 2, "Northern Europe"),
   I("gb-nir", "Northern Ireland", ["Ulster"], "Europe", "subnational", 3, "Northern Europe"),
-
-  // De facto states (own set only, not in Everything)
-  I("x-ncy", "Northern Cyprus", ["Turkish Republic of Northern Cyprus", "TRNC", "North Cyprus"], "Asia", "defacto", 4, "Western Asia"),
-  I("x-sml", "Somaliland", [], "Africa", "defacto", 4, "Eastern Africa"),
-  I("x-tns", "Transnistria", ["Pridnestrovie", "Transdniestria"], "Europe", "defacto", 4, "Eastern Europe"),
-  I("x-abk", "Abkhazia", [], "Asia", "defacto", 4, "Western Asia"),
-  I("x-sos", "South Ossetia", ["Ossetia"], "Asia", "defacto", 4, "Western Asia"),
 ];
