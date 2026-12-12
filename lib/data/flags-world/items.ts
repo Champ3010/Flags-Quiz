@@ -299,4 +299,31 @@ export const FLAG_ITEMS: QuizItem[] = [
 
   // Antarctica
   I("aq", "Antarctica", [], "Antarctica", "other", 3, "Antarctica"),
+
+  // More inhabited territories
+  I("cx", "Christmas Island", [], "Oceania", "territory", 5, "Australasia"),
+  I("cc", "Cocos (Keeling) Islands", ["Cocos Islands", "Keeling Islands", "Cocos Keeling Islands", "Cocos"], "Oceania", "territory", 5, "Australasia"),
+  I("bq-bo", "Bonaire", [], "Americas", "territory", 5, "Caribbean"),
+  I("bq-se", "Sint Eustatius", ["Saint Eustatius", "St Eustatius", "St. Eustatius", "Statia"], "Americas", "territory", 5, "Caribbean"),
+  I("bq-sa", "Saba", [], "Americas", "territory", 5, "Caribbean"),
+  I("sh-ac", "Ascension Island", ["Ascension"], "Africa", "territory", 5, "Western Africa"),
+  I("sh-ta", "Tristan da Cunha", ["Tristan"], "Africa", "territory", 5, "Western Africa"),
+
+  // Uninhabited territories with their own flags
+  I("gs", "South Georgia and the South Sandwich Islands", ["South Georgia", "South Georgia and South Sandwich Islands", "South Georgia & the South Sandwich Islands"], "Americas", "territory", 5, "South America"),
+  I("tf", "French Southern and Antarctic Lands", ["French Southern Lands", "French Southern Territories", "French Southern and Antarctic Territories", "TAAF"], "Antarctica", "territory", 5, "Antarctica"),
+  I("aq_bat", "British Antarctic Territory", ["BAT"], "Antarctica", "territory", 5, "Antarctica"),
+
+  // UK home nations
+  I("gb-eng", "England", [], "Europe", "subnational", 1, "Northern Europe"),
+  I("gb-sct", "Scotland", [], "Europe", "subnational", 1, "Northern Europe"),
+  I("gb-wls", "Wales", ["Cymru"], "Europe", "subnational", 2, "Northern Europe"),
+  I("gb-nir", "Northern Ireland", ["Ulster"], "Europe", "subnational", 3, "Northern Europe"),
+
+  // De facto states (own set only, not in Everything)
+  I("x-ncy", "Northern Cyprus", ["Turkish Republic of Northern Cyprus", "TRNC", "North Cyprus"], "Asia", "defacto", 4, "Western Asia"),
+  I("x-sml", "Somaliland", [], "Africa", "defacto", 4, "Eastern Africa"),
+  I("x-tns", "Transnistria", ["Pridnestrovie", "Transdniestria"], "Europe", "defacto", 4, "Eastern Europe"),
+  I("x-abk", "Abkhazia", [], "Asia", "defacto", 4, "Western Asia"),
+  I("x-sos", "South Ossetia", ["Ossetia"], "Asia", "defacto", 4, "Western Asia"),
 ];

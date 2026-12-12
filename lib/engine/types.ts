@@ -7,6 +7,10 @@ export type ItemType =
   | "territory"
   | "disputed"
   | "subnational"
+  | "defacto"
+  | "state"
+  | "district"
+  | "province"
   | "other";
 
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
