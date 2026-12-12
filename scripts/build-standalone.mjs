@@ -1,29 +1,50 @@
 // Builds a single offline HTML file of the flag quiz from the app's own data.
-// Run: npm run build:standalone  ->  standalone/flagdex.html
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+// Run: npm run build:standalone  ->  standalone/flagdex.html  (+ optional artifact body path)
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const src = (p) => readFileSync(join(root, p), "utf8");
 const { FLAG_ITEMS } = await import(join(root, "lib/data/flags-world/items.ts"));
 const { FLAG_STORIES } = await import(join(root, "lib/data/flags-world/stories.ts"));
+const FLAG_FACTS = {};
+for (const r of ["africa", "americas", "asia", "europe", "oceania"])
+  Object.assign(FLAG_FACTS, ...Object.values(await import(join(root, `lib/data/flags-world/facts/${r}.ts`))));
+
+const missingFacts = FLAG_ITEMS.filter((i) => !FLAG_FACTS[i.id]).map((i) => i.id);
+if (missingFacts.length) console.warn("no facts for:", missingFacts.join(" "));
 
 const svgs = {};
 for (const it of FLAG_ITEMS) {
   const code = it.display.flagCode ?? it.id;
-  svgs[it.id] = readFileSync(join(root, "node_modules/flag-icons/flags/4x3", `${code}.svg`), "utf8")
+  const override = join(root, "lib/data/flags-world/svg-overrides", `${it.id}.svg`);
+  const file = existsSync(override) ? override : join(root, "node_modules/flag-icons/flags/4x3", `${code}.svg`);
+  svgs[it.id] = readFileSync(file, "utf8")
     .replace(/<\?xml[^>]*>\s*/, "")
+    .replace(/<!DOCTYPE[^>]*>\s*/i, "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<metadata[\s\S]*?<\/metadata>/g, "")
     .replace(/\s+/g, " ")
-    .trim();
+    .trim()
+    .replace(/<svg\b[^>]*>/, (tag) => {
+      if (/viewBox=/.test(tag)) return tag;
+      const w = tag.match(/\swidth="([\d.]+)/), h = tag.match(/\sheight="([\d.]+)/);
+      return w && h ? tag.replace("<svg", `<svg viewBox="0 0 ${w[1]} ${h[1]}"`) : tag;
+    });
 }
 
 const data = {
-  items: FLAG_ITEMS.map((i) => [i.id, i.answer, i.aliases, i.meta.region, i.meta.type, i.meta.difficulty]),
+  items: FLAG_ITEMS.map((i) => [i.id, i.answer, i.aliases, i.meta.region, i.meta.subregion ?? "", i.meta.type, i.meta.difficulty]),
   stories: FLAG_STORIES,
+  facts: FLAG_FACTS,
   svgs,
 };
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
-const body = readFileSync(join(root, "scripts/standalone/template.html"), "utf8").replace("/*__DATA__*/", () => json);
+const body = src("scripts/standalone/template.html")
+  .replace("/*__CSS__*/", () => src("scripts/standalone/app.css"))
+  .replace("/*__JS__*/", () => src("scripts/standalone/app.js"))
+  .replace("/*__DATA__*/", () => json);
 
 const full = `<!doctype html>
 <html lang="en">

@@ -1,132 +1,57 @@
 <title>Flagdex flag quiz</title>
-<meta name="claude:search" content="A dark-mode flag quiz in the style of Sporcle: a grid of every country and territory flag, and you type the names to fill it in. Pick scope, order and timer, toggle a study mode, then review missed flags with the story behind their design. Also known as a flags of the world quiz or vexillology trainer.">
+<meta name="claude:search" content="A dark-mode flag quiz in the style of Sporcle: a grid of every country and territory flag, and you type each name to fill it in, one highlighted flag at a time or free typing. Includes practice modes for missed and weak flags, a progress page with score history, and an Explore mode explaining each flag's colours and symbols. Also known as a flags of the world quiz or vexillology trainer.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday study tool with game energy, dense and calm
-   IDEA a Sporcle board rebuilt as a modern instrument panel
-   PICTURE the flag grid itself, full width, filling in as you type
-   COLOUR near-black ground, cool white ink, one blue accent, green solved, red missed
-   TYPE Geist for text, Geist Mono for score and timer numerals
-   LAYOUT laptop: slim title row, sticky score/input/timer bar, grid below; phone: same order, input on its own row */
-:root{--bg:#090b0e;--el:#11141a;--ink:#ebeef5;--mut:#9ca3af;--sub:#7b8494;--line:#1f2530;--line2:#374151;--acc:#60a5fa;--accfg:#090b0e;--ok:#34d399;--bad:#f87171;color-scheme:dark}
-html.light{--bg:#fcfcfd;--el:#ffffff;--ink:#11141a;--mut:#4b5563;--sub:#6b7280;--line:#e5e7eb;--line2:#d1d5db;--acc:#2563eb;--accfg:#ffffff;--ok:#059669;--bad:#dc2626;color-scheme:light}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-[hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-.wrap{max-width:1400px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
-.mono{font-family:"Geist Mono",ui-monospace,Menlo,monospace}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:calc(env(safe-area-inset-top,0px) + 20px);padding-bottom:16px}
-.brand{display:flex;align-items:baseline;gap:10px}
-.brand b{font-size:15px;font-weight:600;letter-spacing:-.01em}
-.brand span{color:var(--sub);font-size:14px}
-.btns{display:flex;flex-wrap:wrap;gap:6px}
-.btn{border:1px solid var(--line);background:var(--el);border-radius:7px;padding:7px 12px;font-size:14px;color:var(--mut);min-height:36px}
-.btn:hover{color:var(--ink);border-color:var(--line2)}
-.btn.on{border-color:color-mix(in srgb,var(--acc) 60%,transparent);background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)}
-.btn.danger:hover{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 60%,transparent)}
-.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--accfg);font-weight:600;padding:10px 22px}
-.btn.primary:hover{filter:brightness(1.1);color:var(--accfg)}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:8px 0 10px;font-weight:600}
-.lede{color:var(--mut);max-width:62ch;margin:0 0 28px}
-.group{margin-bottom:24px}
-.group h2{font-size:14px;font-weight:500;color:var(--sub);margin:0 0 10px}
-.opts{display:grid;gap:8px}
-.o3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.o4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.o6{grid-template-columns:repeat(6,minmax(0,1fr))}
-.opt{text-align:left;border:1px solid var(--line);background:var(--el);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
-.opt strong{font-weight:500;font-size:15px}
-.opt small{color:var(--mut);font-size:13px;line-height:1.4}
-.opt:hover{border-color:var(--line2)}
-.opt.on{border-color:color-mix(in srgb,var(--acc) 70%,transparent);background:color-mix(in srgb,var(--acc) 10%,var(--el))}
-.go{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:18px;margin-bottom:40px}
-.go .sum{color:var(--mut);font-size:14px}
-.go .sum b{color:var(--ink)}
-.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:10px;margin-bottom:16px}
-.bar .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
-.stat{line-height:1}
-.stat .n{font-size:30px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.stat .n i{font-style:normal;color:var(--sub)}
-.stat .l{font-size:13px;color:var(--sub);margin-top:5px}
-.stat.r{text-align:right}
-.stat.low .n{color:var(--bad)}
-#guess{width:100%;max-width:640px;justify-self:center;border:1px solid var(--line2);background:var(--el);color:var(--ink);border-radius:8px;padding:12px 14px;font:16px "Geist Mono",ui-monospace,monospace;outline:none;transition:box-shadow .15s}
-#guess:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
-#guess.hit{box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 45%,transparent)}
-#guess.miss{box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 45%,transparent)}
-.note{border:1px solid color-mix(in srgb,var(--acc) 50%,transparent);background:color-mix(in srgb,var(--acc) 10%,transparent);color:var(--acc);border-radius:8px;padding:8px 12px;font-size:14px;margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;padding-bottom:48px}
-.cell{border:1px solid var(--line);background:var(--el);border-radius:7px;overflow:hidden;display:flex;flex-direction:column}
-.cell img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--bg)}
-.cell .nm{min-height:30px;display:flex;align-items:center;justify-content:center;padding:4px 6px;font-size:13px;text-align:center;line-height:1.2;color:var(--sub)}
-.cell .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cell.solved{border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
-.cell.solved .nm{color:var(--ok)}
-.cell.given{border-color:color-mix(in srgb,var(--bad) 55%,transparent)}
-.cell.given .nm{color:var(--bad)}
-.cell.pop{animation:pop .35s ease-out}
-@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
-.score{border:1px solid var(--line);background:var(--el);border-radius:10px;padding:22px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:28px}
-.score .big{font-size:clamp(44px,8vw,64px);line-height:1;font-variant-numeric:tabular-nums}
-.score .big i{font-style:normal;color:var(--sub)}
-.score p{margin:8px 0 0;color:var(--mut)}
-.res h2{font-size:15px;font-weight:600;margin:0 0 4px}
-.res h2.bad{color:var(--bad)}
-.res h2.ok{color:var(--ok)}
-.res .hint{color:var(--sub);font-size:14px;margin:0 0 12px}
-.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin:0 0 32px;padding:0;list-style:none;align-items:start}
-.row{border:1px solid var(--line);background:var(--el);border-radius:8px}
-.row summary,.row .plain{display:flex;align-items:center;gap:10px;padding:8px 10px;list-style:none}
-.row summary::-webkit-details-marker{display:none}
-.row summary{cursor:pointer}
-.row img{width:48px;height:36px;object-fit:cover;border-radius:3px;border:1px solid var(--line);flex:none}
-.row .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .i{font-size:13px;color:var(--acc)}
-.row[open] .i{color:var(--sub)}
-.row p{margin:0;padding:10px 12px 12px;border-top:1px solid var(--line);color:var(--mut);font-size:15px;line-height:1.6}
-@media(max-width:900px){.o6{grid-template-columns:repeat(3,minmax(0,1fr))}.o4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.o3,.o4,.o6{grid-template-columns:minmax(0,1fr)}.o6{grid-template-columns:repeat(2,minmax(0,1fr))}.bar .wrap{grid-template-columns:1fr auto}#guess{grid-column:1/-1;grid-row:2;max-width:none}.stat .n{font-size:24px}.grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.cell .nm{font-size:12px}}
-@media(prefers-reduced-motion:reduce){.cell.pop{animation:none}}
+/*__CSS__*/
 </style>
 
-<div id="setup">
-  <div class="wrap">
-    <header class="top">
-      <div class="brand"><b>Flagdex</b><span>Flags of the World</span></div>
-      <div class="btns"><button class="btn themeBtn" type="button">Light mode</button></div>
-    </header>
-    <h1>How many flags do you know?</h1>
-    <p class="lede">Type a country or territory and its flag lights up. Names are hidden until you solve them, spelling counts, and common alternatives like USA, Holland or Ivory Coast are accepted.</p>
-    <section class="group"><h2>Scope</h2><div class="opts o3" id="optScope"></div></section>
-    <section class="group"><h2>Order</h2><div class="opts o4" id="optOrder"></div></section>
-    <section class="group"><h2>Timer</h2><div class="opts o6" id="optTimer"></div></section>
-    <div class="go"><div class="sum" id="sum"></div><button class="btn primary" id="startBtn" type="button">Start quiz</button></div>
-  </div>
+<div id="nav" class="wrap">
+  <header class="top">
+    <div class="brand"><b>Flagdex</b><span>Flags of the World</span></div>
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab" type="button" data-tab="play">Play</button>
+      <button class="tab" type="button" data-tab="explore">Explore</button>
+      <button class="tab" type="button" data-tab="progress">Progress</button>
+    </nav>
+    <div class="right"><span class="sync" id="sync"></span><button class="btn themeBtn" type="button">Light mode</button></div>
+  </header>
 </div>
 
-<div id="play" hidden>
+<main id="setup" class="wrap" hidden>
+  <h1>How many flags do you know?</h1>
+  <p class="lede">Type the name of each flag. Spelling counts, and common alternatives like USA, Holland or Ivory Coast are accepted.</p>
+  <section class="group"><h2>Flags</h2><div class="opts o3" id="optSet"></div></section>
+  <section class="group"><h2>Answer checking</h2><div class="opts o2" id="optCheck"></div></section>
+  <section class="group"><h2>Order</h2><div class="opts o4" id="optOrder"></div></section>
+  <section class="group"><h2>Timer</h2><div class="opts o6" id="optTimer"></div></section>
+  <div class="go"><div class="sum" id="sum"></div><button class="btn primary" id="startBtn" type="button">Start quiz</button></div>
+</main>
+
+<div id="game" hidden>
   <div class="wrap">
     <header class="top">
-      <div class="brand"><b>Flagdex</b><span>Flags of the World</span></div>
+      <div class="brand"><b>Flagdex</b><span id="gameSet"></span></div>
       <div class="btns">
         <button class="btn" id="studyBtn" type="button" aria-pressed="false">Study mode</button>
         <button class="btn danger" id="giveBtn" type="button">Give up</button>
         <button class="btn" id="resetBtn" type="button">Restart</button>
-        <button class="btn" id="setBtn" type="button">Settings</button>
-        <button class="btn themeBtn" type="button">Light mode</button>
+        <button class="btn" id="quitBtn" type="button">Quit</button>
       </div>
     </header>
   </div>
-  <div class="bar">
+  <div class="bar" id="bar">
     <div class="wrap">
-      <div class="stat"><div class="n mono" id="scoreN">0</div><div class="l" id="scoreL">0% solved</div></div>
-      <input id="guess" type="text" placeholder="Type a country…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type a country or territory name">
-      <div class="stat r" id="timeBox"><div class="n mono" id="timeN">0:00</div><div class="l" id="timeL">remaining</div></div>
+      <img id="thumb" class="onlyone" alt="Current flag">
+      <button class="btn onlyone" id="prevBtn" type="button" aria-label="Previous flag">←<span class="lbl"> Prev</span></button>
+      <div class="inbox">
+        <input id="guess" type="text" placeholder="Name this flag…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your answer">
+        <span class="keyhint onlyone">Answers only count for the highlighted flag. Tap a flag or use ← → (with the box empty) to switch.</span>
+      </div>
+      <button class="btn onlyone" id="nextBtn" type="button" aria-label="Next flag"><span class="lbl">Next </span>→</button>
+      <div class="stat" id="scoreBox"><div class="n mono" id="scoreN">0</div><div class="l" id="scoreL">0% solved</div></div>
+      <div class="stat" id="timeBox"><div class="n mono" id="timeN">0:00</div><div class="l" id="timeL">remaining</div></div>
     </div>
   </div>
   <div class="wrap">
@@ -135,204 +60,50 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:
   </div>
 </div>
 
-<div id="results" hidden>
-  <div class="wrap">
-    <header class="top">
-      <div class="brand"><b>Flagdex</b><span>Flags of the World</span></div>
-      <div class="btns"><button class="btn themeBtn" type="button">Light mode</button></div>
-    </header>
-    <div class="score">
-      <div><div class="big mono" id="finalN"></div><p id="finalL"></p></div>
-      <div class="btns"><button class="btn" id="resSetBtn" type="button">Change settings</button><button class="btn primary" id="againBtn" type="button">Play again</button></div>
+<main id="results" class="wrap" hidden>
+  <div class="score">
+    <div><div class="big mono" id="finalN"></div><p id="finalL"></p></div>
+    <div class="btns">
+      <button class="btn" id="resSetBtn" type="button">Change settings</button>
+      <button class="btn" id="pracBtn" type="button">Practise these misses</button>
+      <button class="btn primary" id="againBtn" type="button">Play again</button>
     </div>
-    <section class="res" id="missedSec"><h2 class="bad" id="missedH"></h2><p class="hint">Flags marked “About” have the story behind their design. Tap to read it.</p><ul class="list" id="missedList"></ul></section>
-    <section class="res" id="solvedSec"><h2 class="ok" id="solvedH"></h2><ul class="list" id="solvedList"></ul></section>
   </div>
-</div>
+  <section class="res" id="missedSec"><h2 class="bad" id="missedH"></h2><p class="hint">Tap any flag to see what its colours and symbols mean.</p><ul class="list" id="missedList"></ul></section>
+  <section class="res" id="solvedSec"><h2 class="ok" id="solvedH"></h2><ul class="list" id="solvedList"></ul></section>
+</main>
+
+<main id="explore" class="wrap" hidden>
+  <h1>Explore the flags</h1>
+  <p class="lede">No timer, no score. Browse every flag and open one to see where it comes from and what its colours and symbols stand for.</p>
+  <div class="tools">
+    <input id="search" type="search" placeholder="Search a name…" aria-label="Search flags" autocomplete="off">
+    <div class="chips" id="regionChips"></div>
+    <div class="chips" id="kindChips"></div>
+  </div>
+  <p class="legend"><span><span class="dot m"></span>Nailed (3 right in a row)</span><span><span class="dot p"></span>Practising</span><span><span class="dot u"></span>Not played yet</span></p>
+  <div class="egrid" id="egrid"></div>
+</main>
+
+<main id="progress" class="wrap" hidden>
+  <h1 id="progH">Your progress</h1>
+  <p class="lede" id="progLede"></p>
+  <div class="tiles" id="tiles"></div>
+  <div class="panel"><h2 class="h3">Score per run (% of flags solved)</h2><div class="fig" id="chart"></div></div>
+  <div class="cols">
+    <section><h2 class="h3">Weakest flags</h2><ul class="list" id="weakList"></ul></section>
+    <section><h2 class="h3">Recent runs</h2><div class="scroll"><table><thead><tr><th>Date</th><th>Flags</th><th class="num">Score</th><th class="num">Time</th></tr></thead><tbody id="runRows"></tbody></table></div></section>
+  </div>
+  <div class="go"><div class="confirm" id="resetArea"><button class="btn danger" id="wipeBtn" type="button">Reset all progress</button></div></div>
+</main>
+
+<div id="sheetBack" hidden></div>
+<aside id="sheet" hidden aria-label="Flag details">
+  <div class="shead"><div class="btns"><button class="btn" id="sPrev" type="button">← Prev</button><button class="btn" id="sNext" type="button">Next →</button></div><button class="btn" id="sClose" type="button">Close</button></div>
+  <div id="sBody"></div>
+</aside>
 
 <script id="flagdata" type="application/json">/*__DATA__*/</script>
 <script>
-{
-const D = JSON.parse(document.getElementById('flagdata').textContent);
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[.'’‘`]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9\s-]/g,' ').replace(/\s+/g,' ').trim();
-const ITEMS = D.items.map(([id,answer,aliases,region,type,diff]) => ({id,answer,aliases,region,type,diff}));
-const urls = {};
-const flag = id => urls[id] || (urls[id] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(D.svgs[id]));
-
-const SCOPES = [
-  {id:'un', label:'UN members', desc:'The classic Sporcle set: 193 member states.', types:['un-member']},
-  {id:'un-plus', label:'UN + observers', desc:'Adds Palestine and Vatican City.', types:['un-member','un-observer']},
-  {id:'all', label:'Everything', desc:'Plus territories, disputed regions and Antarctica.', types:['un-member','un-observer','territory','disputed','other']},
-];
-const ORDERS = [
-  {id:'random', label:'Random', desc:'Shuffled every game.'},
-  {id:'alpha', label:'Alphabetical', desc:'A to Z by name.'},
-  {id:'region', label:'By region', desc:'Continent by continent.'},
-  {id:'diff', label:'By difficulty', desc:'Easiest first, obscure last.'},
-];
-const TIMERS = [
-  {id:'10m', label:'10 min', desc:'Sporcle classic.', s:600},
-  {id:'15m', label:'15 min', desc:'Steady pace.', s:900},
-  {id:'20m', label:'20 min', desc:'Room for all 242.', s:1200},
-  {id:'30m', label:'30 min', desc:'Thinking time.', s:1800},
-  {id:'watch', label:'Stopwatch', desc:'No limit, timed.', s:-1},
-  {id:'none', label:'Untimed', desc:'Study pace.', s:0},
-];
-
-const store = {
-  get(k){ try { return JSON.parse(localStorage.getItem('flagdex:'+k)); } catch { return null; } },
-  set(k,v){ try { localStorage.setItem('flagdex:'+k, JSON.stringify(v)); } catch {} },
-};
-
-let choice = {scope:'all', order:'random', timer:'20m'};
-let S = null;
-let tick = null;
-
-const pool = () => { const t = SCOPES.find(s => s.id === choice.scope).types; return ITEMS.filter(i => t.includes(i.type)); };
-const fmt = s => Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
-
-function renderOpts(){
-  const make = (list, key, el) => {
-    $(el).innerHTML = list.map(o => `<button type="button" class="opt${choice[key]===o.id?' on':''}" data-k="${key}" data-v="${o.id}"><strong>${esc(o.label)}</strong><small>${esc(o.desc)}</small></button>`).join('');
-  };
-  make(SCOPES,'scope','optScope'); make(ORDERS,'order','optOrder'); make(TIMERS,'timer','optTimer');
-  const n = pool().length;
-  $('sum').innerHTML = `<b>${n}</b> flags · ${esc(ORDERS.find(o=>o.id===choice.order).label.toLowerCase())} · ${esc(TIMERS.find(t=>t.id===choice.timer).label.toLowerCase())}`;
-}
-document.addEventListener('click', e => {
-  const b = e.target.closest('.opt'); if (!b) return;
-  choice[b.dataset.k] = b.dataset.v; store.set('choice', choice); renderOpts();
-});
-
-function ordered(items){
-  const a = items.slice();
-  if (choice.order === 'alpha') return a.sort((x,y) => x.answer.localeCompare(y.answer));
-  if (choice.order === 'region') return a.sort((x,y) => x.region.localeCompare(y.region) || x.answer.localeCompare(y.answer));
-  if (choice.order === 'diff') return a.sort((x,y) => x.diff - y.diff || x.answer.localeCompare(y.answer));
-  for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; }
-  return a;
-}
-
-function show(view){ for (const v of ['setup','play','results']) $(v).hidden = v !== view; window.scrollTo(0,0); }
-
-function start(){
-  const items = ordered(pool());
-  const index = new Map();
-  for (const it of items) for (const n of [it.answer, ...it.aliases].map(norm)) if (!index.has(n)) index.set(n, it.id);
-  S = {items, index, state:Object.fromEntries(items.map(i => [i.id,'blank'])), solved:0, t0:Date.now(), t1:0, limit:TIMERS.find(t=>t.id===choice.timer).s, study:false, done:false};
-  $('grid').innerHTML = items.map(it => `<div class="cell" id="c-${it.id}"><img alt="Unsolved flag" src="${flag(it.id)}" loading="lazy" decoding="async"><div class="nm"><span>?</span></div></div>`).join('');
-  setStudy(false);
-  $('guess').value = '';
-  $('timeBox').hidden = S.limit === 0;
-  updateScore(); updateTime();
-  clearInterval(tick); tick = setInterval(updateTime, 250);
-  show('play');
-  $('guess').focus();
-}
-
-function elapsed(){ return Math.floor(((S.t1 || Date.now()) - S.t0) / 1000); }
-function updateTime(){
-  if (!S || S.done) return;
-  const e = elapsed();
-  if (S.limit > 0) {
-    const r = Math.max(0, S.limit - e);
-    $('timeN').textContent = fmt(r); $('timeL').textContent = 'remaining';
-    $('timeBox').classList.toggle('low', r <= 30);
-    if (r === 0) finish();
-  } else if (S.limit < 0) {
-    $('timeN').textContent = fmt(e); $('timeL').textContent = 'elapsed';
-  }
-}
-function updateScore(){
-  const n = S.items.length;
-  $('scoreN').innerHTML = `${S.solved}<i> / ${n}</i>`;
-  $('scoreL').textContent = Math.floor(S.solved / n * 100) + '% solved';
-}
-function nameCell(id, cls){
-  const it = S.items.find(i => i.id === id);
-  const c = $('c-'+id);
-  c.className = 'cell ' + cls;
-  c.querySelector('img').alt = it.answer;
-  c.querySelector('span').textContent = it.answer;
-}
-function setStudy(on){
-  S.study = on;
-  $('studyBtn').classList.toggle('on', on);
-  $('studyBtn').setAttribute('aria-pressed', on);
-  $('studyNote').hidden = !on;
-  for (const it of S.items) {
-    if (S.state[it.id] !== 'blank') continue;
-    const sp = $('c-'+it.id).querySelector('span');
-    sp.textContent = on ? it.answer : '?';
-  }
-}
-function flash(cls){ const g = $('guess'); g.classList.remove('hit','miss'); void g.offsetWidth; g.classList.add(cls); setTimeout(() => g.classList.remove(cls), 350); }
-
-$('guess').addEventListener('input', e => {
-  if (!S || S.done) return;
-  const id = S.index.get(norm(e.target.value));
-  if (!id || S.state[id] !== 'blank') return;
-  S.state[id] = 'solved'; S.solved++;
-  nameCell(id, 'solved pop');
-  e.target.value = '';
-  flash('hit'); updateScore();
-  if (S.solved === S.items.length) finish();
-});
-$('guess').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value.trim()) flash('miss'); });
-
-function finish(){
-  if (S.done) return;
-  S.done = true; S.t1 = Date.now(); clearInterval(tick);
-  const n = S.items.length, e = elapsed();
-  $('finalN').innerHTML = `${S.solved}<i> / ${n}</i>`;
-  $('finalL').textContent = `${Math.floor(S.solved/n*100)}% in ${fmt(e)}`;
-  const missed = S.items.filter(i => S.state[i.id] !== 'solved');
-  const solved = S.items.filter(i => S.state[i.id] === 'solved');
-  const row = it => {
-    const st = D.stories[it.id];
-    const head = `<img alt="" src="${flag(it.id)}" loading="lazy"><span class="t">${esc(it.answer)}</span>`;
-    return st ? `<li><details class="row"><summary>${head}<span class="i">About</span></summary><p>${esc(st)}</p></details></li>`
-              : `<li><div class="row"><div class="plain">${head}</div></div></li>`;
-  };
-  $('missedSec').hidden = !missed.length; $('solvedSec').hidden = !solved.length;
-  $('missedH').textContent = `Missed: ${missed.length}`;
-  $('solvedH').textContent = `Solved: ${solved.length}`;
-  $('missedList').innerHTML = missed.map(row).join('');
-  $('solvedList').innerHTML = solved.map(row).join('');
-  show('results');
-}
-
-$('startBtn').onclick = start;
-$('againBtn').onclick = start;
-$('resetBtn').onclick = start;
-$('studyBtn').onclick = () => { setStudy(!S.study); $('guess').focus(); };
-$('giveBtn').onclick = () => {
-  for (const it of S.items) if (S.state[it.id] === 'blank') S.state[it.id] = 'given';
-  finish();
-};
-const toSetup = () => { clearInterval(tick); renderOpts(); show('setup'); };
-$('setBtn').onclick = toSetup;
-$('resSetBtn').onclick = toSetup;
-
-function applyTheme(light){
-  document.documentElement.classList.toggle('light', light);
-  for (const b of document.querySelectorAll('.themeBtn')) b.textContent = light ? 'Dark mode' : 'Light mode';
-}
-let light = store.get('light') === true;
-document.addEventListener('click', e => {
-  if (!e.target.closest('.themeBtn')) return;
-  light = !light; store.set('light', light); applyTheme(light);
-});
-
-function boot(data){
-  const saved = (data && data.choice) || store.get('choice');
-  if (saved && SCOPES.some(s=>s.id===saved.scope) && ORDERS.some(o=>o.id===saved.order) && TIMERS.some(t=>t.id===saved.timer)) choice = saved;
-  applyTheme(light);
-  renderOpts();
-  window.claude?.hot?.snapshot?.(() => ({choice}));
-}
-window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
-}
+/*__JS__*/
 </script>
